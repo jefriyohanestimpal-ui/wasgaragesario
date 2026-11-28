@@ -791,7 +791,7 @@ border:1px solid rgba(255,255,255,.78);border-radius:24px;box-shadow:0 24px 70px
 // KONFIGURASI SUPABASE — ISI DI SINI (JANGAN DIBAGIKAN)
 // Dapatkan dari: Supabase → Project → Settings → API
 // ============================================================
-// URL & Key diambil dari server via /api/config (lebih aman)let SUPABASE_URL = 'https://gvchqwdzsttgvrtigcep.supabase.co';
+// URL & Key diambil dari server via /api/config (lebih aman)
 let SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2Y2hxd2R6c3R0Z3ZydGlnY2VwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2MTM0MzgsImV4cCI6MjA5ODE4OTQzOH0.7qsxJzO7RbX9qzi6ikj2Rmeah12USTsK4WUyOL65_S8';
 
 async function loadConfig(){
@@ -2698,11 +2698,11 @@ async function cetakWOData(wo,parts){
     <div class="nota-row"><span class="label">Mekanik</span><span>${wo.nama_mekanik||'-'}</span></div>
     <div class="nota-row"><span class="label">Diagnosa/Pengerjaan</span><span style="max-width:180px;text-align:right">${wo.diagnosa||'-'}</span></div>
     <hr class="nota-divider"/>
-    <table class="nota-items"><thead><tr><td class="nama"><b>Item</b></td><td><b>Qty</b></td><td style="text-align:right"><b>Harga</b></td></tr></thead>
-    <tbody>${(parts||[]).map(p=>`<tr><td>${p.nama_barang}</td><td>${p.jumlah} ${p.satuan}</td><td style="text-align:right">${fmt(p.harga_jual)}</td></tr>`).join('')}
-    ${wo.biaya_jasa>0?'<tr><td>Biaya Jasa Perbaikan</td><td></td><td style="text-align:right">'+fmt(wo.biaya_jasa)+'</td></tr>':''}
-    ${wo.biaya_jasa2>0?'<tr><td>Biaya Jasa Lainnya</td><td></td><td style="text-align:right">'+fmt(wo.biaya_jasa2)+'</td></tr>':''}
-    ${wo.diskon>0?'<tr><td>Diskon</td><td></td><td style="text-align:right;color:var(--red)">-'+fmt(wo.diskon)+'</td></tr>':''}
+    <table class="nota-items"><thead><tr><td class="nama"><b>Item</b></td><td><b>Qty</b></td><td style="text-align:right"><b>Harga</b></td><td style="text-align:right"><b>Total</b></td></tr></thead>
+    <tbody>${(parts||[]).map(p=>`<tr><td>${p.nama_barang}</td><td>${p.jumlah} ${p.satuan}</td><td style="text-align:right">${fmt(p.harga_jual)}</td><td style="text-align:right">${fmt(p.subtotal||(Number(p.jumlah||0)*Number(p.harga_jual||0)))}</td></tr>`).join('')}
+    ${wo.biaya_jasa>0?'<tr><td>Biaya Jasa Perbaikan</td><td></td><td></td><td style="text-align:right">'+fmt(wo.biaya_jasa)+'</td></tr>':''}
+    ${wo.biaya_jasa2>0?'<tr><td>Biaya Jasa Lainnya</td><td></td><td></td><td style="text-align:right">'+fmt(wo.biaya_jasa2)+'</td></tr>':''}
+    ${wo.diskon>0?'<tr><td>Diskon</td><td></td><td></td><td style="text-align:right;color:var(--red)">-'+fmt(wo.diskon)+'</td></tr>':''}
     </tbody></table>
     <hr class="nota-divider"/>
     <div class="nota-row nota-total"><span>TOTAL</span><span>${fmt(wo.total)}</span></div>
@@ -2752,6 +2752,7 @@ async function cetakSPKDariWO(wo,parts){
         <td style="text-align:center"><b>Qty</b></td>
         <td><b>Satuan</b></td>
               <td style="text-align:right"><b>Harga</b></td>
+        <td style="text-align:right"><b>Total</b></td>
       </tr></thead>
       <tbody>
         ${(parts||[]).length?
@@ -2760,8 +2761,9 @@ async function cetakSPKDariWO(wo,parts){
             <td style="text-align:center">${p.jumlah||1}</td>
             <td>${p.satuan||'pcs'}</td>
             <td style="text-align:right">${fmt(p.harga_jual)}</td>
+            <td style="text-align:right">${fmt(p.subtotal||(Number(p.jumlah||0)*Number(p.harga_jual||0)))}</td>
           </tr>`).join('')
-          :'<tr><td colspan="4" style="text-align:center;color:#999">Tidak ada part</td></tr>'
+          :'<tr><td colspan="5" style="text-align:center;color:#999">Tidak ada part</td></tr>'
         }
       </tbody>
     </table>
@@ -3237,10 +3239,10 @@ function cetakNotaJual(jual,parts,cfg){
     <div class="nota-row"><span class="label">Tanggal</span><span>${fmtDate(jual.tanggal)}</span></div>
     <div class="nota-row"><span class="label">Pelanggan</span><span>${jual.nama_pelanggan||'Umum'}</span></div>
     <hr class="nota-divider"/>
-    <table class="nota-items"><thead><tr><td><b>Item</b></td><td><b>Qty</b></td><td style="text-align:right"><b>Harga</b></td></tr></thead>
+    <table class="nota-items"><thead><tr><td><b>Item</b></td><td><b>Qty</b></td><td style="text-align:right"><b>Harga</b></td><td style="text-align:right"><b>Total</b></td></tr></thead>
     <tbody>
-      ${(parts||[]).map(p=>`<tr><td>${p.nama_barang}</td><td>${p.jumlah} ${p.satuan}</td><td style="text-align:right">${fmt(p.harga_jual)}</td></tr>`).join('')}
-      ${Number(jual.biaya_pengiriman)>0?`<tr><td colspan="2"><i>Biaya Pengiriman</i></td><td style="text-align:right">${fmt(jual.biaya_pengiriman)}</td></tr>`:''}
+      ${(parts||[]).map(p=>`<tr><td>${p.nama_barang}</td><td>${p.jumlah} ${p.satuan}</td><td style="text-align:right">${fmt(p.harga_jual)}</td><td style="text-align:right">${fmt(p.subtotal||(Number(p.jumlah||0)*Number(p.harga_jual||0)))}</td></tr>`).join('')}
+      ${Number(jual.biaya_pengiriman)>0?`<tr><td colspan="3"><i>Biaya Pengiriman</i></td><td style="text-align:right">${fmt(jual.biaya_pengiriman)}</td></tr>`:''}
     </tbody></table>
     <hr class="nota-divider"/>
     <div class="nota-row nota-total"><span>TOTAL</span><span>${fmt(jual.total)}</span></div>
