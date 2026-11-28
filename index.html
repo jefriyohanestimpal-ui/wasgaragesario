@@ -793,7 +793,6 @@ border:1px solid rgba(255,255,255,.78);border-radius:24px;box-shadow:0 24px 70px
 // ============================================================
 // URL & Key diambil dari server via /api/config (lebih aman)
 let SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2Y2hxd2R6c3R0Z3ZydGlnY2VwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2MTM0MzgsImV4cCI6MjA5ODE4OTQzOH0.7qsxJzO7RbX9qzi6ikj2Rmeah12USTsK4WUyOL65_S8';
-
 async function loadConfig(){
   try{
     const r = await fetch('/api/config');
@@ -2964,6 +2963,9 @@ async function delSPK(id,no){
 async function cetakSPK(id){
   const [spk,items,cfg]=await Promise.all([dbGet('surat_perintah_kerja',id),loadTbl('detail_spk',q=>q.eq('spk_id',id)),getSettings()]);
   if(!spk){showToast('Data tidak ditemukan','error');return;}
+  let woParts=[];
+  if(spk.wo_id){ try{ woParts=await loadTbl('detail_wo_part',q=>q.eq('work_order_id',spk.wo_id)); }catch(e){ woParts=[]; } }
+  const _spkPartTotal=(woParts||[]).reduce((a,p)=>a+Number(p.subtotal||(Number(p.jumlah||0)*Number(p.harga_jual||0))),0);
   const html=`<div class="nota" style="max-width:400px">
     ${notaLogo(cfg)}
     <div class="nota-title">${cfg.nama_bengkel||'WAS GARAGE SARIO'}</div>
@@ -2984,6 +2986,13 @@ async function cetakSPK(id){
     <table class="nota-items" style="margin-top:4px">
       ${items.sort((a,b)=>(a.urutan||0)-(b.urutan||0)).map((it,i)=>`<tr><td>${i+1}. ${it.nama}</td><td>${it.jumlah||''} ${it.satuan||''}</td></tr>`).join('')}
     </table>
+    ${(woParts||[]).length?`<hr class="nota-divider"/>
+    <b>Sparepart:</b>
+    <table class="nota-items" style="margin-top:4px">
+      <thead><tr><td><b>Part</b></td><td><b>Qty</b></td><td style="text-align:right"><b>Harga</b></td><td style="text-align:right"><b>Total</b></td></tr></thead>
+      <tbody>${woParts.map(p=>`<tr><td>${p.nama_barang||'-'}</td><td>${p.jumlah||1} ${p.satuan||''}</td><td style="text-align:right">${fmt(p.harga_jual)}</td><td style="text-align:right">${fmt(p.subtotal||(Number(p.jumlah||0)*Number(p.harga_jual||0)))}</td></tr>`).join('')}
+      <tr><td colspan="3"><b>Total Sparepart</b></td><td style="text-align:right"><b>${fmt(_spkPartTotal)}</b></td></tr></tbody>
+    </table>`:''}
     ${spk.catatan?'<hr class="nota-divider"/><span style="font-size:11px"><b>Catatan:</b> '+spk.catatan+'</span>':''}
     <hr class="nota-divider"/>
     <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:11px">
