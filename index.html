@@ -791,8 +791,8 @@ border:1px solid rgba(255,255,255,.78);border-radius:24px;box-shadow:0 24px 70px
 // KONFIGURASI SUPABASE — ISI DI SINI (JANGAN DIBAGIKAN)
 // Dapatkan dari: Supabase → Project → Settings → API
 // ============================================================
-// URL & Key diambil dari server via /api/config (lebih aman)
 let SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2Y2hxd2R6c3R0Z3ZydGlnY2VwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2MTM0MzgsImV4cCI6MjA5ODE4OTQzOH0.7qsxJzO7RbX9qzi6ikj2Rmeah12USTsK4WUyOL65_S8';
+
 async function loadConfig(){
   try{
     const r = await fetch('/api/config');
@@ -2750,8 +2750,6 @@ async function cetakSPKDariWO(wo,parts){
         <td><b>Nama Part</b></td>
         <td style="text-align:center"><b>Qty</b></td>
         <td><b>Satuan</b></td>
-              <td style="text-align:right"><b>Harga</b></td>
-        <td style="text-align:right"><b>Total</b></td>
       </tr></thead>
       <tbody>
         ${(parts||[]).length?
@@ -2759,10 +2757,8 @@ async function cetakSPKDariWO(wo,parts){
             <td>${p.nama_barang||'-'}</td>
             <td style="text-align:center">${p.jumlah||1}</td>
             <td>${p.satuan||'pcs'}</td>
-            <td style="text-align:right">${fmt(p.harga_jual)}</td>
-            <td style="text-align:right">${fmt(p.subtotal||(Number(p.jumlah||0)*Number(p.harga_jual||0)))}</td>
           </tr>`).join('')
-          :'<tr><td colspan="5" style="text-align:center;color:#999">Tidak ada part</td></tr>'
+          :'<tr><td colspan="3" style="text-align:center;color:#999">Tidak ada part</td></tr>'
         }
       </tbody>
     </table>
