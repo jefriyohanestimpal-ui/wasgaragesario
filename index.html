@@ -517,21 +517,23 @@ html,body{background:transparent;color:var(--text);}
 html{background-color:#f3e6ff;}
 
 /* ---------- Latar mesh gradient bergerak ---------- */
-body::before,body::after{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;}
+/* Foto mesin mobil berkilau: simpan file "bg-mesin.jpg" di folder yang sama dengan index.html.
+   Jika file belum ada, otomatis tampil latar logam gelap berkilau sebagai cadangan. */
 body::before{
 background:
-radial-gradient(circle at 15% 20%,#ff8a5c 0,transparent 38%),
-radial-gradient(circle at 85% 12%,#ffd86b 0,transparent 36%),
-radial-gradient(circle at 78% 82%,#6fb7ff 0,transparent 40%),
-radial-gradient(circle at 18% 85%,#c08bff 0,transparent 38%),
-linear-gradient(135deg,#ffe3d6,#e3e9ff);
-animation:glassDrift 22s ease-in-out infinite alternate;}
+linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.10)),
+url('bg-mesin.jpg') center/cover no-repeat,
+radial-gradient(ellipse at 22% 18%,rgba(255,255,255,.55) 0,transparent 26%),
+radial-gradient(ellipse at 78% 70%,rgba(255,255,255,.30) 0,transparent 30%),
+repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px),
+linear-gradient(135deg,#0f1419 0%,#2b3640 35%,#6b7885 50%,#2b3640 65%,#0b0f14 100%);
+background-attachment:fixed;}
 body::after{
-background:
-radial-gradient(circle at 60% 40%,rgba(255,255,255,.55) 0,transparent 18%),
-radial-gradient(circle at 30% 60%,rgba(249,80,35,.35) 0,transparent 20%),
-radial-gradient(circle at 80% 55%,rgba(111,183,255,.45) 0,transparent 18%);
-filter:blur(30px);animation:glassDrift2 28s ease-in-out infinite alternate;}
+background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 54%,transparent 62%);
+background-size:250% 100%;animation:kilauMesin 9s ease-in-out infinite;mix-blend-mode:soft-light;}
+@keyframes kilauMesin{0%{background-position:130% 0;}100%{background-position:-30% 0;}}
+@media(prefers-reduced-motion:reduce){body::after{animation:none;}}
 @keyframes glassDrift{from{transform:translate3d(-3%,-2%,0) rotate(0) scale(1);}to{transform:translate3d(3%,3%,0) rotate(8deg) scale(1.08);}}
 @keyframes glassDrift2{from{transform:translate3d(4%,2%,0) scale(1.05);}to{transform:translate3d(-4%,-3%,0) scale(.95);}}
 @media(prefers-reduced-motion:reduce){body::before,body::after{animation:none;}}
@@ -791,6 +793,8 @@ border:1px solid rgba(255,255,255,.78);border-radius:24px;box-shadow:0 24px 70px
 // KONFIGURASI SUPABASE — ISI DI SINI (JANGAN DIBAGIKAN)
 // Dapatkan dari: Supabase → Project → Settings → API
 // ============================================================
+// URL & Key diambil dari server via /api/config (lebih aman)
+let SUPABASE_URL = 'https://gvchqwdzsttgvrtigcep.supabase.co';
 let SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2Y2hxd2R6c3R0Z3ZydGlnY2VwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2MTM0MzgsImV4cCI6MjA5ODE4OTQzOH0.7qsxJzO7RbX9qzi6ikj2Rmeah12USTsK4WUyOL65_S8';
 
 async function loadConfig(){
